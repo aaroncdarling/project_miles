@@ -1,1 +1,172 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MILES</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse, #142d45, #030810 75%);
+  color: #a5ddff;
+  font-family: -apple-system, sans-serif;
+  text-align: center;
+}
+main { width: min(92vw, 440px); }
+h1 {
+  letter-spacing: 12px;
+  font-weight: 300;
+  margin-bottom: 6px;
+}
+.subtitle {
+  font-size: 10px;
+  letter-spacing: 2px;
+  opacity: .65;
+}
+.avatar {
+  width: 100%;
+  animation: breathe 5s ease-in-out infinite;
+  filter: drop-shadow(0 0 18px #387bb477);
+}
+.eyes {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: blink 6s infinite;
+}
+.halo {
+  transform-origin: center;
+  animation: glow 4s ease-in-out infinite;
+}
+@keyframes breathe {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+@keyframes blink {
+  0%,44%,48%,100% { transform: scaleY(1); }
+  46% { transform: scaleY(.08); }
+}
+@keyframes glow {
+  0%,100% { opacity: .35; }
+  50% { opacity: .85; }
+}
+.status {
+  font-size: 11px;
+  letter-spacing: 3px;
+}
+.dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #77dcff;
+  box-shadow: 0 0 12px #77dcff;
+  margin-right: 8px;
+}
+footer {
+  margin-top: 30px;
+  font-size: 11px;
+  opacity: .45;
+}
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; }
+}
+</style>
+</head>
+<body>
+<main>
+<h1>MILES</h1>
+<div class="subtitle">VIRTUAL COMPANION</div>
+
+<svg class="avatar" viewBox="0 0 360 420"
+xmlns="http://www.w3.org/2000/svg"
+role="img" aria-label="Animated Miles avatar">
+<defs>
+  <linearGradient id="skin" x2="1" y2="1">
+    <stop stop-color="#c1d8e8"/>
+    <stop offset="1" stop-color="#527a9c"/>
+  </linearGradient>
+  <linearGradient id="jacket" x2="0" y2="1">
+    <stop stop-color="#344f68"/>
+    <stop offset="1" stop-color="#101e30"/>
+  </linearGradient>
+</defs>
+
+<g class="halo" fill="none" stroke="#64caff">
+  <circle cx="180" cy="192" r="151" opacity=".35"/>
+  <circle cx="180" cy="192" r="140"
+    stroke-dasharray="3 9"/>
+  <circle cx="180" cy="192" r="130" opacity=".2"/>
+</g>
+
+<!-- Shoulders and jacket -->
+<path d="M45 385 Q49 320 140 295
+L220 295 Q311 320 315 385 Z"
+fill="url(#jacket)" stroke="#5686aa"/>
+
+<!-- Neck -->
+<path d="M151 254 L145 303 L180 332
+L215 303 L209 254 Z" fill="url(#skin)"/>
+
+<!-- Ears -->
+<ellipse cx="114" cy="202" rx="13" ry="24" fill="#759ab7"/>
+<ellipse cx="246" cy="202" rx="13" ry="24" fill="#759ab7"/>
+
+<!-- Face -->
+<path d="M116 155 Q118 102 180 100
+Q242 102 244 155 L239 224
+Q230 265 180 286
+Q130 265 121 224 Z"
+fill="url(#skin)"/>
+
+<!-- Hair -->
+<path d="M116 184 Q91 109 137 83
+Q173 57 222 86 Q263 108 244 183
+L231 136 Q183 151 145 119
+L126 151 Z" fill="#243446"/>
+<path d="M117 144 L126 173 L133 139
+M242 144 L234 174 L228 140"
+stroke="#9aafc2" stroke-width="6" fill="none"/>
+
+<!-- Eyebrows -->
+<path d="M137 173 Q150 166 164 173
+M196 173 Q210 166 223 173"
+stroke="#34485b" stroke-width="5"
+stroke-linecap="round" fill="none"/>
+
+<!-- Animated eyes -->
+<g class="eyes">
+  <ellipse cx="151" cy="187" rx="14" ry="7" fill="#e2edf5"/>
+  <ellipse cx="209" cy="187" rx="14" ry="7" fill="#e2edf5"/>
+  <circle cx="151" cy="187" r="5" fill="#4b8daf"/>
+  <circle cx="209" cy="187" r="5" fill="#4b8daf"/>
+  <circle cx="151" cy="187" r="2.5" fill="#142b40"/>
+  <circle cx="209" cy="187" r="2.5" fill="#142b40"/>
+</g>
+
+<!-- Nose and expression -->
+<path d="M180 185 L172 218 Q180 224 188 218"
+stroke="#54748e" stroke-width="3"
+stroke-linecap="round" fill="none"/>
+<path d="M159 241 Q180 252 201 241"
+stroke="#38556d" stroke-width="3"
+stroke-linecap="round" fill="none"/>
+
+<!-- Jacket details -->
+<path d="M145 298 L180 332 L153 385
+M215 298 L180 332 L207 385"
+stroke="#7399b5" stroke-width="2" fill="none"/>
+</svg>
+
+<div class="status">
+  <span class="dot"></span>COMPANION MODE
+</div>
+<footer>PROJECT MILES · VERSION 1.0</footer>
+</main>
+</body>
+</html>
+
