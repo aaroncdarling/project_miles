@@ -233,7 +233,6 @@ stroke="#7399b5" stroke-width="2" fill="none"/>
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) stop();
   });
-</script>
 {
   let micStream, audioContext, micFrame;
   let active = false;
@@ -346,6 +345,7 @@ stroke="#7399b5" stroke-width="2" fill="none"/>
     if (document.hidden && active) stopMic();
   });
 }
+</script>
 </main>
 </body>
 </html>
