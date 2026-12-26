@@ -165,7 +165,7 @@ stroke="#7399b5" stroke-width="2" fill="none"/>
 <div class="status">
   <span class="dot"></span>COMPANION MODE
 </div>
-<footer>PROJECT MILES · VERSION 1.2 · TAP MILES TO SPEAK</footer>
+<footer>PROJECT MILES · VERSION 1.3 · TAP TO START</footer>
 <script>
   const avatar = document.querySelector("svg.avatar");
   const mouth = avatar.querySelector('path[d^="M159 241"]');
@@ -173,68 +173,65 @@ stroke="#7399b5" stroke-width="2" fill="none"/>
   const footer = document.querySelector("footer");
   const ready = footer.textContent;
   let frame;
-  let current = null;
+  let timer;
+  let moving = false;
 
-  function reset() {
+  function stop() {
+    moving = false;
     cancelAnimationFrame(frame);
+    clearTimeout(timer);
     mouth.setAttribute("d", smile);
     mouth.setAttribute("fill", "none");
     footer.textContent = ready;
-    current = null;
+    avatar.setAttribute("aria-pressed", "false");
   }
 
-  function greet() {
-    if (current) return;
-    if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) {
-      footer.textContent = "VERSION 1.2 · SPEECH UNAVAILABLE";
+  function toggle() {
+    if (moving) {
+      stop();
       return;
     }
 
-    const greeting = new SpeechSynthesisUtterance("Hey Aaron, it's Miles.");
-    greeting.lang = "en-US";
-    current = greeting;
+    moving = true;
+    footer.textContent = "VERSION 1.3 · TAP TO STOP";
+    avatar.setAttribute("aria-pressed", "true");
+    const start = performance.now();
 
-    greeting.onstart = () => {
-      if (current !== greeting) return;
-      footer.textContent = "VERSION 1.2 · SPEAKING";
-      const start = performance.now();
-
-      function talk(now) {
-        if (current !== greeting) return;
-        const opening = 16 * Math.sin((now - start) / 90) ** 2;
-        mouth.setAttribute("fill", "#243446");
-        mouth.setAttribute("d",
-          "M159 241 Q180 252 201 241 Q180 " + (252 + opening) + " 159 241 Z"
-        );
-        frame = requestAnimationFrame(talk);
+    function talk(now) {
+      if (!moving) return;
+      const t = now - start;
+      if (t >= 10000) {
+        stop();
+        return;
       }
 
+      const opening = (10 + 6 * Math.sin(t / 230))
+        * Math.sin(t / 85) ** 2;
+      mouth.setAttribute("fill", "#243446");
+      mouth.setAttribute("d",
+        "M159 241 Q180 252 201 241 Q180 " + (252 + opening) + " 159 241 Z"
+      );
       frame = requestAnimationFrame(talk);
-    };
+    }
 
-    greeting.onend = () => {
-      if (current === greeting) reset();
-    };
-
-    greeting.onerror = () => {
-      if (current !== greeting) return;
-      reset();
-      footer.textContent = "VERSION 1.2 · SPEECH ERROR · TAP TO RETRY";
-    };
-
-    window.speechSynthesis.speak(greeting);
+    timer = setTimeout(stop, 10000);
+    frame = requestAnimationFrame(talk);
   }
 
   avatar.style.cursor = "pointer";
   avatar.setAttribute("role", "button");
-  avatar.setAttribute("aria-label", "Play Miles's greeting");
+  avatar.setAttribute("aria-label", "Toggle Miles's mouth animation");
+  avatar.setAttribute("aria-pressed", "false");
   avatar.setAttribute("tabindex", "0");
-  avatar.addEventListener("click", greet);
+  avatar.addEventListener("click", toggle);
   avatar.addEventListener("keydown", event => {
     if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
-      greet();
+      if (!event.repeat) toggle();
     }
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) stop();
   });
 </script>
 </main>
