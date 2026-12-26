@@ -165,7 +165,37 @@ stroke="#7399b5" stroke-width="2" fill="none"/>
 <div class="status">
   <span class="dot"></span>COMPANION MODE
 </div>
-<footer>PROJECT MILES · VERSION 1.0</footer>
+<footer><footer>PROJECT MILES · VERSION 1.1 · TAP MILES TO TEST</footer>
+<script>
+  const avatar = document.querySelector("svg.avatar");
+  const mouth = avatar.querySelector('path[d^="M159 241"]');
+  const smile = mouth.getAttribute("d");
+  let frame;
+
+  avatar.style.cursor = "pointer";
+  avatar.addEventListener("click", () => {
+    cancelAnimationFrame(frame);
+    const start = performance.now();
+
+    function talk(now) {
+      const elapsed = now - start;
+      if (elapsed >= 2400) {
+        mouth.setAttribute("d", smile);
+        mouth.setAttribute("fill", "none");
+        return;
+      }
+
+      const opening = 14 * Math.sin(elapsed / 95) ** 2;
+      mouth.setAttribute("fill", "#243446");
+      mouth.setAttribute("d",
+        "M159 241 Q180 252 201 241 Q180 " + (252 + opening) + " 159 241 Z"
+      );
+      frame = requestAnimationFrame(talk);
+    }
+
+    frame = requestAnimationFrame(talk);
+  });
+</script>
 </main>
 </body>
 </html>
