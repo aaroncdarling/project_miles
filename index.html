@@ -234,6 +234,118 @@ stroke="#7399b5" stroke-width="2" fill="none"/>
     if (document.hidden) stop();
   });
 </script>
+{
+  let micStream, audioContext, micFrame;
+  let active = false;
+  let generation = 0;
+
+  const micButton = document.createElement("button");
+  micButton.textContent = "Test microphone";
+  micButton.style.cssText =
+    "display:block;margin:16px auto;padding:12px 20px;" +
+    "border-radius:12px;background:#243446;color:white;" +
+    "border:1px solid #7399b5;font-size:16px;";
+
+  footer.after(micButton);
+
+  function stopMic() {
+    generation++;
+    active = false;
+    cancelAnimationFrame(micFrame);
+    micStream?.getTracks().forEach(t => t.stop());
+    audioContext?.close().catch(() => {});
+    micStream = null;
+    audioContext = null;
+    stop();
+    micButton.textContent = "Test microphone";
+  }
+
+  micButton.addEventListener("click", async () => {
+    if (active) {
+      stopMic();
+      return;
+    }
+
+    stop();
+    active = true;
+    const attempt = ++generation;
+
+    try {
+      audioContext = new
+        (window.AudioContext || window.webkitAudioContext)();
+
+      await audioContext.resume();
+
+      const stream = await navigator.mediaDevices
+        .getUserMedia({ audio: true });
+
+      if (attempt !== generation) {
+        stream.getTracks().forEach(t => t.stop());
+        return;
+      }
+
+      micStream = stream;
+
+      const source =
+        audioContext.createMediaStreamSource(micStream);
+
+      const analyser = audioContext.createAnalyser();
+      analyser.fftSize = 512;
+      source.connect(analyser);
+
+      const samples = new Float32Array(512);
+
+      micButton.textContent = "Stop microphone";
+      footer.textContent = "PROJECT MILES · VERSION 1.4 · LISTENING";
+
+      function animateMic() {
+        if (!active) return;
+
+        analyser.getFloatTimeDomainData(samples);
+
+        let sum = 0;
+        for (const sample of samples) {
+          sum += sample * sample;
+        }
+
+        const volume = Math.sqrt(sum / samples.length);
+        const opening = Math.min(26,
+          Math.max(0, (volume - 0.012) * 250));
+
+        if (opening < 1) {
+          mouth.setAttribute("d", smile);
+          mouth.setAttribute("fill", "none");
+        } else {
+          mouth.setAttribute("fill", "#243446");
+          mouth.setAttribute("d",
+            "M159 241 Q180 252 201 241 Q180 " +
+            (252 + opening) + " 159 241 Z");
+        }
+
+        micFrame = requestAnimationFrame(animateMic);
+      }
+
+      animateMic();
+
+    } catch (error) {
+      if (attempt !== generation) return;
+      stopMic();
+      footer.textContent = "MICROPHONE UNAVAILABLE";
+    }
+  });
+
+  avatar.addEventListener("click", event => {
+    if (active) event.stopImmediatePropagation();
+  }, true);
+
+  avatar.addEventListener("keydown", event => {
+    if (active) event.stopImmediatePropagation();
+  }, true);
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden && active) stopMic();
+  });
+}
 </main>
 </body>
 </html>
